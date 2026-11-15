@@ -17,20 +17,25 @@
     --bone:#EFE8DA; --bone-deep:#E4DAC6; --oxblood:#5A1A1F; --ink:#2A1517; --muted:#7A5C5A; --gold:#B8862B;
   }
   *{box-sizing:border-box}
-  html,body{height:100%}
+  html{scroll-behavior:smooth}
   body{
     margin:0; background:var(--bone); color:var(--ink);
     font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    min-height:100vh; padding:24px 16px 56px; text-align:center; position:relative; overflow-x:hidden;
+    text-align:center; position:relative; overflow-x:hidden;
   }
   body::before{ /* a slow wash of light from under the door */
     content:""; position:fixed; left:50%; bottom:-30vh; width:90vw; height:60vh; transform:translateX(-50%);
     background:radial-gradient(ellipse at center, rgba(184,134,43,.22), rgba(184,134,43,0) 65%);
-    animation:glow 9s ease-in-out infinite alternate; pointer-events:none;
+    animation:glow 9s ease-in-out infinite alternate; pointer-events:none; z-index:0;
   }
   @keyframes glow{from{opacity:.35}to{opacity:1}}
 
+  /* The hallway: first screen, unchanged in spirit */
+  .hall{
+    position:relative; z-index:1; min-height:100vh; min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:24px 16px 56px;
+  }
   main{position:relative; max-width:34rem; width:100%}
   .eyebrow{font:600 11px/1 system-ui,sans-serif; letter-spacing:.32em; text-transform:uppercase; color:var(--muted); margin:0 0 28px}
 
@@ -65,12 +70,45 @@
   @keyframes rap{0%{transform:translateX(0)}25%{transform:translateX(-2px)}50%{transform:translateX(2px)}100%{transform:translateX(0)}}
   .answer{min-height:1.6em; margin:0; font-size:15px; font-style:italic; color:var(--oxblood); opacity:0; transition:opacity 1s}
   .answer.on{opacity:1}
+  .answer a{color:inherit; text-underline-offset:3px}
 
-  footer{position:absolute; left:0; right:0; bottom:18px; font:12px/1.6 system-ui,sans-serif; color:var(--muted)}
+  /* A quiet pointer down the hall to the book */
+  .tobook{
+    position:absolute; left:50%; bottom:22px; transform:translateX(-50%);
+    font-size:15px; font-style:italic; color:var(--muted); text-decoration:none;
+    padding:6px 10px; border-radius:4px;
+  }
+  .tobook:hover{color:var(--oxblood)}
+  .tobook:focus-visible{outline:1px dashed var(--oxblood); outline-offset:4px}
+  .tobook::after{content:""; display:block; width:1px; height:22px; margin:8px auto 0; background:currentColor; opacity:.6}
+
+  /* The guest book: names signed at the door */
+  .book{position:relative; z-index:1; max-width:40rem; margin:0 auto; padding:72px 20px 40px}
+  .book h2{margin:0 0 14px; font-weight:400; font-size:clamp(28px,5.5vw,40px); line-height:1.15; color:var(--oxblood)}
+  .book .lede{margin:0 auto 10px; max-width:30rem; font-size:17px; line-height:1.65}
+  .count{margin:18px 0 0; font-size:15px; font-style:italic; color:var(--muted); min-height:1.5em}
+
+  .signed{list-style:none; margin:34px auto 8px; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:22px 34px}
+  .signed[hidden]{display:none}
+  .signed li{max-width:12rem}
+  .signed .nm{display:block; font-style:italic; font-size:22px; line-height:1.2; color:var(--oxblood); overflow-wrap:anywhere}
+  .signed .ab{display:block; margin-top:4px; font-size:13.5px; line-height:1.4; color:var(--muted)}
+  .more{margin:6px 0 0; font-size:14px; color:var(--muted)}
+
+  .page{width:100%; max-width:34rem; margin:44px auto 0; padding-top:28px; border-top:1px solid rgba(90,26,31,.18); text-align:left}
+  .page iframe{display:block; width:100%; border:0; min-height:600px}
+  .page noscript a{color:var(--oxblood)}
+
+  footer{position:relative; z-index:1; padding:36px 16px 28px; font:12px/1.6 system-ui,sans-serif; color:var(--muted)}
   footer a{color:var(--oxblood); text-decoration:underline; text-underline-offset:3px}
   footer .by{display:block; margin-top:4px; opacity:.8}
 
+  @media (max-width:480px){
+    .signed{gap:18px 24px}
+    .signed .nm{font-size:20px}
+  }
   @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
     body::before{animation:none; opacity:.7}
     .a{display:none}
     .b{opacity:1; animation:none}
@@ -79,6 +117,7 @@
 </style>
 </head>
 <body>
+<section class="hall">
 <main>
   <p class="eyebrow">Canvas &amp; Courage</p>
 
@@ -103,6 +142,24 @@
   </button>
   <p class="answer" id="answer" aria-live="polite"></p>
 </main>
+<a class="tobook" href="#book">Sign the book at the door</a>
+</section>
+
+<section class="book" id="book" aria-labelledby="book-h">
+  <h2 id="book-h">The guest book</h2>
+  <p class="lede">Leave your name at the door. We will write to you when the light is on.</p>
+  <p class="count" id="count" aria-live="polite"></p>
+
+  <ul class="signed" id="signed" hidden aria-label="People who signed the book and said we could show their name"></ul>
+  <p class="more" id="more" hidden></p>
+
+  <div class="page">
+    <iframe
+      data-tally-src="https://tally.so/embed/kbeVMM?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
+      loading="lazy" width="100%" height="900" title="Sign the guest book"></iframe>
+    <noscript><p><a href="https://tally.so/r/kbeVMM">Open the guest book form</a></p></noscript>
+  </div>
+</section>
 
 <footer>
   <a href="/">Back to Warrior Intelligence Project</a>
@@ -120,10 +177,81 @@
     n++;
     if(n === 3 && !done){
       done = true;
-      out.textContent = "Someone heard you. Come back when the light's on.";
+      out.innerHTML = 'Someone heard you. <a href="#book">Leave your name at the door.</a>';
       out.classList.add('on');
     }
   });
+})();
+
+// Tally embed loader
+(function(){
+  var d=document,w="https://tally.so/widgets/embed.js",v=function(){"undefined"!=typeof Tally?Tally.loadEmbeds():d.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc})};
+  if("undefined"!=typeof Tally)v();else if(d.querySelector('script[src="'+w+'"]')==null){var s=d.createElement("script");s.src=w;s.onload=v;s.onerror=v;d.body.appendChild(s);}
+})();
+
+// The guest book wall.
+// Reads ONLY the published "Public wall" tab of the Room sheet: columns name, role, medium, total.
+// That tab holds people who answered "Yes, you can show it". Emails and notes never leave the private tab.
+(function(){
+  var SHEET_CSV_URL = ""; // paste the "Publish to web" CSV link of the Public wall tab here
+  var SHOW = 36;
+  if(!SHEET_CSV_URL) return;
+
+  function parseCSV(t){
+    var rows=[], row=[], f="", q=false;
+    for(var i=0;i<t.length;i++){
+      var c=t[i];
+      if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+      else if(c==='"') q=true;
+      else if(c===','){ row.push(f); f=""; }
+      else if(c==='\n'){ row.push(f); rows.push(row); row=[]; f=""; }
+      else if(c!=='\r') f+=c;
+    }
+    if(f!==""||row.length){ row.push(f); rows.push(row); }
+    return rows;
+  }
+  function clean(s,max){ s=(s||"").replace(/\s+/g," ").trim(); return s.length>max ? s.slice(0,max-1)+"…" : s; }
+  var ROLE = {
+    "sickle cell warrior":"Warrior",
+    "parent, caregiver, or family member":"Caregiver",
+    "artist or writer":"Artist",
+    "clinician or health worker":"Health worker",
+    "organization or partner":"Partner"
+  };
+
+  fetch(SHEET_CSV_URL,{cache:"no-store"}).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(t){
+    var rows = parseCSV(t).filter(function(r){ return r.some(function(x){ return x.trim(); }); });
+    if(rows.length < 1) return;
+    var h = rows[0].map(function(x){ return x.trim().toLowerCase(); });
+    var iN=h.indexOf("name"), iR=h.indexOf("role"), iM=h.indexOf("medium"), iT=h.indexOf("total");
+    var data = rows.slice(1);
+
+    var total = iT>-1 && data[0] ? parseInt(data[0][iT],10) : NaN;
+    var people = data.map(function(r){
+      var role = clean(r[iR],40), key = role.toLowerCase();
+      return { name: clean(r[iN],32), role: ROLE[key] || role, medium: clean(r[iM],40) };
+    }).filter(function(p){ return p.name; }).reverse(); // newest first
+
+    var count = document.getElementById('count');
+    var signers = isNaN(total) ? people.length : total;
+    if(signers > 0){
+      count.textContent = signers === 1 ? "1 person has signed the book." : signers + " people have signed the book.";
+    }
+
+    if(!people.length) return;
+    var ul = document.getElementById('signed');
+    people.slice(0,SHOW).forEach(function(p){
+      var li=document.createElement('li'), nm=document.createElement('span'), ab=document.createElement('span');
+      nm.className="nm"; nm.textContent=p.name; li.appendChild(nm);
+      var about=[p.role, p.medium].filter(Boolean).join(", ");
+      if(about){ ab.className="ab"; ab.textContent=about; li.appendChild(ab); }
+      ul.appendChild(li);
+    });
+    ul.hidden=false;
+    if(people.length > SHOW){
+      var m=document.getElementById('more'); m.textContent="and " + (people.length-SHOW) + " more."; m.hidden=false;
+    }
+  }).catch(function(){ /* the form still works without the wall */ });
 })();
 </script>
 </body>
