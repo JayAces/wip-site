@@ -1,2 +1,13 @@
 [functions]
   directory = "netlify/functions"
+
+[[redirects]]
+  from = "/connect"
+  to = "/connect.html"
+  status = 200
+
+[[headers]]
+  for = "/jason-robert-moore.vcf"
+  [headers.values]
+    Content-Type = "text/vcard; charset=utf-8"
+    Content-Disposition = 'attachment; filename="Jason-Robert-Moore.vcf"'
